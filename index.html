@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBERSCOPE | Security Console</title>
+<style>
+:root {
+  --bg:#080c12;
+  --panel:#101722;
+  --line:#202c3a;
+  --green:#35f2a0;
+  --cyan:#36c9ff;
+  --muted:#8292a6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:#edf5ff;
+  font-family:Inter,Arial,sans-serif;
+}
+header{
+  padding:20px 6%;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:3px}
+.logo span{color:var(--green)}
+.status{color:var(--green);font-size:12px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:90vh}
+aside{padding:28px 18px;border-right:1px solid var(--line)}
+nav a{
+  display:block;padding:13px;color:var(--muted);
+  text-decoration:none;border-radius:8px;margin-bottom:7px;
+}
+nav a:first-child{background:#17252a;color:var(--green)}
+main{padding:30px;max-width:1200px;width:100%;margin:auto}
+h1{font-size:28px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:25px 0}
+.card,.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:13px;padding:20px;
+}
+.card small{color:var(--muted)}
+.value{font-size:25px;font-weight:bold;margin-top:12px}
+.green{color:var(--green)}
+.cyan{color:var(--cyan)}
+.panel{margin-top:18px}
+.panel h2{font-size:17px;margin-top:0}
+button{
+  background:var(--green);color:#07120d;border:0;
+  border-radius:8px;padding:12px 18px;font-weight:bold;
+  cursor:pointer;margin:8px 5px 8px 0;
+}
+button.secondary{background:#202e3d;color:white}
+pre{
+  white-space:pre-wrap;color:var(--green);font-size:13px;
+  line-height:1.8;background:#080e14;padding:15px;border-radius:9px;
+}
+footer{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:700px){
+ .layout{grid-template-columns:1fr}
+ aside{border-right:0;border-bottom:1px solid var(--line);padding:10px}
+ nav{display:flex;overflow:auto;gap:5px}
+ nav a{white-space:nowrap}
+ main{padding:18px}
+ .cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CYBER<span>SCOPE</span></div>
+  <div class="status">● LOCAL DEMO ONLINE</div>
+</header>
+
+<div class="layout">
+<aside>
+<nav>
+<a href="#">◈ Overview</a>
+<a href="#device">▣ Device Demo</a>
+<a href="#consent">◉ Consent</a>
+<a href="#activity">⌘ Activity Logs</a>
+</nav>
+</aside>
+
+<main>
+<h1>Security Operations Center</h1>
+<p class="sub">Cybersecurity learning environment / Dashboard v1.0</p>
+
+<div class="cards">
+<div class="card">
+<small>System Status</small>
+<div class="value green">OPERATIONAL</div>
+</div>
+<div class="card">
+<small>Demo Scans</small>
+<div class="value cyan" id="scans">00</div>
+</div>
+<div class="card">
+<small>Security Mode</small>
+<div class="value">SAFE</div>
+</div>
+</div>
+
+<section class="panel" id="device">
+<h2>▣ Device Intelligence Demo</h2>
+<p class="sub">Preview basic information from this browser. Nothing is uploaded.</p>
+<button onclick="deviceDemo()">Run Device Demo</button>
+<pre id="deviceOutput">Awaiting demo...</pre>
+</section>
+
+<section class="panel" id="consent">
+<h2>◉ Permission Center</h2>
+<p class="sub">Location demonstration. Your browser will ask for permission.</p>
+<button onclick="locationDemo()">Request My Location</button>
+<pre id="locationOutput">No location requested.</pre>
+</section>
+
+<section class="panel" id="activity">
+<h2>⌘ Activity Logs</h2>
+<pre id="logs">[SYSTEM] CYBERSCOPE initialized.
+[SECURITY] Consent-first mode enabled.
+[STATUS] Waiting for demo activity...</pre>
+</section>
+</main>
+</div>
+
+<footer>CYBERSCOPE • Educational Cybersecurity Project • Privacy First</footer>
+
+<script>
+let scans = 0;
+
+function log(message){
+  const box=document.getElementById("logs");
+  box.textContent += "\n[" + new Date().toLocaleTimeString() + "] " + message;
+}
+
+function deviceDemo(){
+  scans++;
+  document.getElementById("scans").textContent=String(scans).padStart(2,"0");
+
+  const info = {
+    browser: navigator.userAgent,
+    language: navigator.language,
+    platform: navigator.platform || "Not provided",
+    screen: screen.width + " × " + screen.height
+  };
+
+  document.getElementById("deviceOutput").textContent=
+    JSON.stringify(info,null,2);
+
+  log("Local browser demo completed.");
+}
+
+function locationDemo(){
+  const output=document.getElementById("locationOutput");
+
+  if(!navigator.geolocation){
+    output.textContent="Geolocation is unavailable.";
+    return;
+  }
+
+  output.textContent="Waiting for your browser permission...";
+
+  navigator.geolocation.getCurrentPosition(
+    position=>{
+      output.textContent=JSON.stringify({
+        latitude:position.coords.latitude,
+        longitude:position.coords.longitude,
+        accuracyMeters:position.coords.accuracy
+      },null,2);
+      log("Location shared with this page by its visitor.");
+    },
+    error=>{
+      output.textContent="Location not shared: "+error.message;
+      log("Location permission denied or unavailable.");
+    }
+  );
+}
+</script>
+</body>
+</html>
